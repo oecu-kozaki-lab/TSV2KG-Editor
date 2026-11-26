@@ -22,6 +22,7 @@ https://oecu-kozaki-lab.github.io/TSV2KG-Editor/
 - `base-IRI`、`property-IRI`、`PREFIX` を指定したTurtle生成
 - IRI自動生成、`rdfs:label` 出力、`rdf:Property` 出力の切り替え
 - 日本語述語から英語プロパティ名候補を生成し、対応表で確認・修正
+- 生成したTurtleのファイルダウンロード
 - 生成したトリプルのSPARQL Updateエンドポイントへの送信
 
 ## 使い方

@@ -63,6 +63,16 @@
     background-color: lightgrey;
 }
 
+/* 押せないボタン */
+.box button:disabled,
+.box button:disabled:hover {
+    background-color: #eeeeee;
+    color: #b0b0b0;
+    outline: 1px dashed #c8c8c8;
+    outline-offset: -1px;
+    cursor: not-allowed;
+}
+
 .box {
     border: solid 1px #333;
     border-radius: 10px;

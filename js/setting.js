@@ -2,7 +2,7 @@
 
 const config = {
     endpoint : {
-        update : 'http://localhost:3030/test/update'
+        update : ''
     },
     prefix : 'http://example.com/',
     propertyIri : 'http://example.com/prop/',

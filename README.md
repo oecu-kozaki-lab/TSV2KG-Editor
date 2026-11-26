@@ -22,6 +22,7 @@ https://oecu-kozaki-lab.github.io/TSV2KG-Editor/
 - Generate Turtle with configurable `base-IRI`, `property-IRI`, and `PREFIX` declarations.
 - Optionally generate IRIs, output `rdfs:label`, and output `rdf:Property` declarations.
 - Suggest English property names for Japanese predicates and confirm them in a mapping table.
+- Download generated triples as a Turtle (.ttl) file.
 - Send generated triples to a SPARQL Update endpoint.
 
 ## Getting Started

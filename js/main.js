@@ -3,6 +3,7 @@ window.onload = function () {
   const viewMap = new ViewMap();
   setupTextareaTabInput(document.getElementById("input"));
   let network = null;   // ViewMap と共有する network
+  let updateReady = false;  // 生成済みで未送信のトリプルがあるか
 
   // =========================
   // グラフ表示
@@ -95,7 +96,8 @@ window.onload = function () {
         readPredicateMap(),
         options
       );
-      document.getElementById("updateBtn").disabled = false;
+      updateReady = true;
+      refreshResultButtons();
     } finally {
       hideLoading();
       saveBtn.disabled = false;
@@ -106,6 +108,9 @@ window.onload = function () {
   // Endpoint 反映
   // =========================
   document.getElementById("updateBtn").onclick = () => {
+
+    const endpoint = document.getElementById("ep_upd_inp").value.trim();
+    if (endpoint === "") return;
 
     const output = document.getElementById("output").value;
     const sparqlPrefix = toSparqlPrefix(
@@ -129,27 +134,58 @@ window.onload = function () {
 
     query += "}";
 
-    const pos = new PostData(
-      document.getElementById("ep_upd_inp").value
-    );
+    const pos = new PostData(endpoint);
 
     showLoading();
     pos.post(
       query,
       function (message) {
         hideLoading();
-        document.getElementById("updateBtn").disabled = true;
+        updateReady = false;
+        refreshResultButtons();
         alert(message);
       },
       function (message) {
         hideLoading();
-        document.getElementById("updateBtn").disabled = true;
+        updateReady = false;
+        refreshResultButtons();
         alert(message);
       }
     );
   };
 
-  document.getElementById("updateBtn").disabled = true;
+  // =========================
+  // Turtle ダウンロード
+  // =========================
+  document.getElementById("downloadBtn").onclick = () => {
+    const output = document.getElementById("output").value.trim();
+    if (output === "") return;
+    downloadText(output + "\n", makeTurtleFileName(), "text/turtle");
+  };
+
+  // endpoint が空のときは Endpoint反映 を押せないようにする
+  document.getElementById("ep_upd_inp").addEventListener("input", refreshResultButtons);
+
+  function refreshResultButtons() {
+    const endpoint = document.getElementById("ep_upd_inp").value.trim();
+    const output = document.getElementById("output").value.trim();
+    const updateBtn = document.getElementById("updateBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    updateBtn.disabled = !(updateReady && endpoint !== "");
+    if (!updateReady) {
+      updateBtn.title = "先に「Triple生成」を実行してください";
+    } else if (endpoint === "") {
+      updateBtn.title = "endpoint を入力すると押せます";
+    } else {
+      updateBtn.title = "";
+    }
+
+    downloadBtn.disabled = output === "";
+    downloadBtn.title = downloadBtn.disabled
+      ? "先に「Triple生成」を実行してください"
+      : "";
+  }
 
   // =========================
   // 初期設定
@@ -158,7 +194,8 @@ window.onload = function () {
   document.getElementById("prop_iri_inp").value = config.propertyIri || "";
   document.getElementById("prefix_inp").value = config.turtlePrefix || "";
   document.getElementById("grf_inp").value = config.graph;
-  document.getElementById("ep_upd_inp").value = config.endpoint.update;
+  document.getElementById("ep_upd_inp").value = config.endpoint.update || "";
+  refreshResultButtons();
 
   loadTsvFromUrl(document.getElementById("viewBtn"));
 };
@@ -199,6 +236,28 @@ async function loadTsvFromUrl(viewBtn) {
   } finally {
     hideLoading();
   }
+}
+
+function downloadText(text, fileName, mimeType) {
+  const blob = new Blob([text], { type: mimeType + ";charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+// ?tsv= で読み込んだファイル名があれば、拡張子を .ttl にして使う
+function makeTurtleFileName() {
+  const tsvUrl = new URLSearchParams(location.search).get("tsv");
+  if (tsvUrl) {
+    const name = tsvUrl.split(/[?#]/)[0].split("/").pop();
+    if (name) return name.replace(/\.[^.]*$/, "") + ".ttl";
+  }
+  return "tsv2kg.ttl";
 }
 
 function ensureMapData(viewMap) {

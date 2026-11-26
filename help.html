@@ -205,7 +205,7 @@
       </tr>
       <tr>
         <td>endpoint</td>
-        <td>SPARQL Updateの送信先エンドポイントです。</td>
+        <td>SPARQL Updateの送信先エンドポイントです（例: <code>http://localhost:3030/test/update</code>）。初期値は空欄で、空欄のままでは<strong>Endpoint反映</strong>ボタンは押せません。</td>
       </tr>
     </table>
 
@@ -284,6 +284,14 @@ ex:1 prop:affects ex:2.</pre>
       <strong>Endpoint反映</strong>ボタンを押すと、生成済みのトリプルをSPARQL Updateの
       <code>INSERT DATA</code>として送信します。
       <code>graph</code>欄が入力されている場合は、指定された名前付きグラフへ登録します。
+      <code>endpoint</code>欄が空欄の場合、このボタンは押せません。
+    </p>
+
+    <h2>9. Turtleダウンロード</h2>
+    <p>
+      <strong>Triple生成</strong>後に<strong>Turtleダウンロード</strong>ボタンを押すと、
+      出力欄の内容をTurtle形式（<code>.ttl</code>）のファイルとして保存できます。
+      URLの<code>tsv</code>パラメータでTSVを読み込んだ場合は、そのファイル名をもとに保存名を付けます。
     </p>
   </main>
 </body>
