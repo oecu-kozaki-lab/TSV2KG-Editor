@@ -5,6 +5,11 @@ window.onload = function () {
   let network = null;   // ViewMap と共有する network
   let updateReady = false;  // 生成済みで未送信のトリプルがあるか
 
+  document.getElementById("saveTsvBtn").onclick = () => {
+    const text = document.getElementById("input").value;
+    downloadText(text, "tsv2kg.tsv", "text/tab-separated-values");
+  };
+
   // =========================
   // グラフ表示
   // =========================
